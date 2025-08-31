@@ -13,8 +13,7 @@ import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredListener;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.checkerframework.checker.units.qual.A;
-
+import org.bukkit.scoreboard.Team;
 import java.util.*;
 
 
@@ -61,8 +60,6 @@ public class BetterLocatorBarPlugin extends JavaPlugin
     {
         //Debug Message
         Bukkit.getConsoleSender().sendMessage(ChatColor.RED + "Disabled BetterLocatorBar");
-
-        Bukkit.getScheduler().cancelTasks(this);
     }
 
     @Override
@@ -77,6 +74,8 @@ public class BetterLocatorBarPlugin extends JavaPlugin
 
         for(Player player : ONLINE_PLAYERS)
         {
+            if(player == null) continue;
+
             if(PLAYER_WAYPOINT_COLOR_MAP.get(player) == null)
                 PLAYER_WAYPOINT_COLOR_MAP.put(player, SUPPORTED_COLORS.keySet()
                         .toArray(new ChatColor[0])[Math.min(ONLINE_PLAYERS.indexOf(player),
@@ -88,10 +87,12 @@ public class BetterLocatorBarPlugin extends JavaPlugin
 
             player.setDisplayName(PLAYER_WAYPOINT_COLOR_MAP.get(player) + ChatColor.stripColor(player.getDisplayName()));
 
+            //Form + dispatch waypoint command
             String waypointCommand = String.format("waypoint modify %s color %s",
                     player.getName(), SUPPORTED_COLORS.get(PLAYER_WAYPOINT_COLOR_MAP.get(player)));
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), waypointCommand);
 
+            //Update PlayerList Name
             player.setPlayerListName(PLAYER_WAYPOINT_COLOR_MAP.get(player) + player.getDisplayName());
         }
     }
@@ -106,10 +107,7 @@ public class BetterLocatorBarPlugin extends JavaPlugin
             if(event instanceof PlayerJoinEvent)
                 updatePlayerList();
             else if(event instanceof PlayerQuitEvent)
-            {
                 PLAYER_WAYPOINT_COLOR_MAP.remove(((PlayerQuitEvent) event).getPlayer());
-                updatePlayerList();
-            }
         }
     }
 }
