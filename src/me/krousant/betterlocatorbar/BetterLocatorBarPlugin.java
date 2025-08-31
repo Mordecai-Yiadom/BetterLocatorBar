@@ -1,15 +1,10 @@
 package me.krousant.betterlocatorbar;
 
-import net.md_5.bungee.api.event.PlayerDisconnectEvent;
-import net.md_5.bungee.protocol.packet.Chat;
+
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.GameRule;
-import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.defaults.VersionCommand;
-import org.bukkit.entity.Horse;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -18,14 +13,10 @@ import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredListener;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 import org.checkerframework.checker.units.qual.A;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+
 
 public class BetterLocatorBarPlugin extends JavaPlugin
 {
@@ -82,32 +73,26 @@ public class BetterLocatorBarPlugin extends JavaPlugin
 
     protected static void updatePlayerList()
     {
-        for(World world : Bukkit.getServer().getWorlds())
+        ArrayList<Player> ONLINE_PLAYERS = new ArrayList<>(Bukkit.getOnlinePlayers());
+
+        for(Player player : ONLINE_PLAYERS)
         {
-            if(world.getGameRuleValue(GameRule.LOCATOR_BAR).booleanValue())
-            {
-                for(Player player : world.getPlayers())
-                {
+            if(PLAYER_WAYPOINT_COLOR_MAP.get(player) == null)
+                PLAYER_WAYPOINT_COLOR_MAP.put(player, SUPPORTED_COLORS.keySet()
+                        .toArray(new ChatColor[0])[Math.min(ONLINE_PLAYERS.indexOf(player),
+                        SUPPORTED_COLORS.size()-1)]);
+            else
+                PLAYER_WAYPOINT_COLOR_MAP.replace(player, SUPPORTED_COLORS.keySet()
+                        .toArray(new ChatColor[0])[Math.min(ONLINE_PLAYERS.indexOf(player),
+                        SUPPORTED_COLORS.size()-1)]);
 
-                    if(PLAYER_WAYPOINT_COLOR_MAP.get(player) == null)
-                        PLAYER_WAYPOINT_COLOR_MAP.put(player, SUPPORTED_COLORS.keySet()
-                            .toArray(new ChatColor[0])[Math.min(world.getPlayers().indexOf(player),
-                            SUPPORTED_COLORS.size()-1)]);
-                    else
-                        PLAYER_WAYPOINT_COLOR_MAP.replace(player, SUPPORTED_COLORS.keySet()
-                                .toArray(new ChatColor[0])[Math.min(world.getPlayers().indexOf(player),
-                                SUPPORTED_COLORS.size()-1)]);
+            player.setDisplayName(PLAYER_WAYPOINT_COLOR_MAP.get(player) + ChatColor.stripColor(player.getDisplayName()));
 
-                    player.setDisplayName(PLAYER_WAYPOINT_COLOR_MAP.get(player) + player.getDisplayName());
+            String waypointCommand = String.format("waypoint modify %s color %s",
+                    player.getName(), SUPPORTED_COLORS.get(PLAYER_WAYPOINT_COLOR_MAP.get(player)));
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), waypointCommand);
 
-                    String waypointCommand = String.format("waypoint modify %s color %s",
-                            player.getName(), SUPPORTED_COLORS.get(PLAYER_WAYPOINT_COLOR_MAP.get(player)));
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), waypointCommand);
-
-                    player.setPlayerListName(PLAYER_WAYPOINT_COLOR_MAP.get(player) +
-                            player.getDisplayName());
-                }
-            }
+            player.setPlayerListName(PLAYER_WAYPOINT_COLOR_MAP.get(player) + player.getDisplayName());
         }
     }
 
